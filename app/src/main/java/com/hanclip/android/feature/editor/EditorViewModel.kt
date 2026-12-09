@@ -20,6 +20,8 @@ import com.hanclip.android.core.model.EndingInfoCardTheme
 import com.hanclip.android.core.model.ClipMediaKind
 import com.hanclip.android.core.model.LivePhotoMode
 import com.hanclip.android.core.model.MoviePreset
+import com.hanclip.android.core.media.ProtectedActionSegmenter
+import com.hanclip.android.core.media.VideoSegmentRange
 import com.hanclip.android.core.model.OutputAspectRatio
 import com.hanclip.android.core.model.OutputQualityPreset
 import com.hanclip.android.core.model.WatermarkFontSize
@@ -270,7 +272,8 @@ class EditorViewModel : ViewModel() {
                         expandImportedClipForPreset(
                             clip = clip,
                             defaultDurationSeconds = it.defaultDurationSeconds,
-                            defaultVideoSegmentMode = it.defaultVideoSegmentMode
+                            defaultVideoSegmentMode = it.defaultVideoSegmentMode,
+                            protectsActions = it.preset == MoviePreset.Golf
                         )
                     }
                     val groupedImported = applySimilarPhotoGrouping(expandedImported, visualFeatures)
@@ -1573,7 +1576,8 @@ class EditorViewModel : ViewModel() {
             val split = expandImportedClipForPreset(
                 clip = clip,
                 defaultDurationSeconds = state.defaultDurationSeconds,
-                defaultVideoSegmentMode = VideoSegmentMode.Multiple
+                defaultVideoSegmentMode = VideoSegmentMode.Multiple,
+                protectsActions = state.preset == MoviePreset.Golf
             )
             if (split.size <= 1) {
                 return@update state.copy(
@@ -1636,7 +1640,8 @@ class EditorViewModel : ViewModel() {
             val split = expandImportedClipForPreset(
                 clip = baseClip,
                 defaultDurationSeconds = state.defaultDurationSeconds,
-                defaultVideoSegmentMode = VideoSegmentMode.Multiple
+                defaultVideoSegmentMode = VideoSegmentMode.Multiple,
+                protectsActions = state.preset == MoviePreset.Golf
             )
 
             if (split.size <= 1) {
@@ -2595,10 +2600,15 @@ class EditorViewModel : ViewModel() {
         }
     }
 
+    /**
+     * Golf movies keep every possible stroke whole through HanAI protected actions;
+     * other presets keep the existing peak-centered windows.
+     */
     private fun expandImportedClipForPreset(
         clip: ClipItem,
         defaultDurationSeconds: Double,
-        defaultVideoSegmentMode: VideoSegmentMode
+        defaultVideoSegmentMode: VideoSegmentMode,
+        protectsActions: Boolean
     ): List<ClipItem> {
         if (clip.mediaKind != ClipMediaKind.Video || defaultVideoSegmentMode != VideoSegmentMode.Multiple) {
             return listOf(clip.copy(videoSegmentMode = VideoSegmentMode.Single))
@@ -2612,7 +2622,25 @@ class EditorViewModel : ViewModel() {
             selectedDuration = selectedDuration
         )
 
-        if (peaks.size <= 1) {
+        val ranges = ProtectedActionSegmenter.ranges(
+            peaks = peaks,
+            protectedActions = if (protectsActions) clip.protectedActions else emptyList(),
+            sourceDurationSeconds = sourceDuration,
+            segmentDurationSeconds = selectedDuration
+        ) ?: peaks.map { peak ->
+            VideoSegmentRange(
+                startSeconds = max(
+                    0.0,
+                    min(sourceDuration - selectedDuration, peak - selectedDuration / 2.0)
+                ),
+                durationSeconds = selectedDuration,
+                peakSeconds = peak,
+                isProtectedAction = false
+            )
+        }
+
+        // A single protected range still replaces the default one-moment window.
+        if (ranges.size <= 1 && ranges.none { it.isProtectedAction }) {
             return listOf(clip.copy(videoSegmentMode = VideoSegmentMode.Single))
         }
 
@@ -2622,21 +2650,18 @@ class EditorViewModel : ViewModel() {
             isVideoSegmentParent = true,
             videoSegmentParentId = null
         )
-        val children = peaks.mapIndexed { index, peak ->
-            val trimStart = max(
-                0.0,
-                min(sourceDuration - selectedDuration, peak - selectedDuration / 2.0)
-            )
+        val children = ranges.mapIndexed { index, range ->
             clip.copy(
                 id = "${parentId}-segment-${index}-${UUID.randomUUID()}",
                 videoSegmentMode = VideoSegmentMode.Single,
                 isVideoSegmentParent = false,
                 videoSegmentParentId = parentId,
-                durationSeconds = selectedDuration,
-                photoDurationSeconds = selectedDuration,
-                trimStartSeconds = trimStart,
-                audioPeakTimeSeconds = peak,
-                audioPeakTimesSeconds = peaks
+                durationSeconds = range.durationSeconds,
+                photoDurationSeconds = range.durationSeconds,
+                trimStartSeconds = range.startSeconds,
+                audioPeakTimeSeconds = range.peakSeconds,
+                audioPeakTimesSeconds = ranges.map { it.peakSeconds },
+                isProtectedActionSegment = range.isProtectedAction
             )
         }
         return listOf(parent) + children
