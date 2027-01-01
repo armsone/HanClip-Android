@@ -119,7 +119,6 @@ import androidx.core.content.ContextCompat
 import com.hanclip.android.R
 import com.hanclip.android.core.safety.orderedCaptureValues
 import com.hanclip.android.core.theme.HanClipSystemBars
-import com.hanclip.android.core.theme.HanClipThemeMode
 import com.hanclip.android.core.theme.HanClipThemeStore
 import com.hanclip.android.core.theme.currentPalette
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -291,11 +290,7 @@ fun AiShotRoute(
     val context = LocalContext.current
     val themeMode = HanClipThemeStore.load(context)
     val palette = themeMode.currentPalette
-    val accentForeground = if (themeMode == HanClipThemeMode.GrayscalePlay) {
-        Color(0xFFE2E2E5)
-    } else {
-        Color.White
-    }
+    val accentForeground = palette.onSecondary
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
     val cameraExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
@@ -1642,10 +1637,10 @@ private fun DarkFilterChip(
         onClick = onClick,
         modifier = modifier.semantics { this.selected = selected },
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) Color(0xFF0D7778) else Color.Black.copy(alpha = 0.36f),
+        color = if (selected) MaterialTheme.colorScheme.primary else Color.Black.copy(alpha = 0.36f),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (selected) Color(0xFF6BA5A7) else Color.White.copy(alpha = 0.24f)
+            if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.24f)
         )
     ) {
         Box(
@@ -1654,7 +1649,7 @@ private fun DarkFilterChip(
         ) {
             Text(
                 text,
-                color = Color.White,
+                color = if (selected) MaterialTheme.colorScheme.onPrimary else Color.White,
                 fontSize = 11.sp,
                 lineHeight = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1669,7 +1664,7 @@ private fun PermissionPanel(onRequest: () -> Unit, onOpenSettings: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Surface(
             modifier = Modifier.padding(24.dp),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(16.dp)
         ) {
             Column(
@@ -1677,11 +1672,11 @@ private fun PermissionPanel(onRequest: () -> Unit, onOpenSettings: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(Icons.Outlined.SettingsVoice, contentDescription = null, tint = Color(0xFF0B7A4E))
+                Icon(Icons.Outlined.SettingsVoice, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text("카메라와 마이크 권한이 필요합니다.", fontWeight = FontWeight.Bold)
                 Text(
                     "카메라는 스윙 영상을 찍고, 마이크는 타격음을 감지해 HanClip 클립을 자동 저장합니다.",
-                    color = Color(0xFF4B5A57),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
@@ -1690,7 +1685,10 @@ private fun PermissionPanel(onRequest: () -> Unit, onOpenSettings: () -> Unit) {
                 }
                 Button(
                     onClick = onOpenSettings,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4B5A57))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary
+                    )
                 ) {
                     Text("앱 설정 열기")
                 }

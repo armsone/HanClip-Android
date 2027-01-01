@@ -11,9 +11,9 @@ android {
         applicationId = "com.hanclip.android"
         minSdk = 26
         targetSdk = 37
-        versionCode = 454371
-        versionName = "2.6.0"
-        buildConfigField("String", "BUILD_NUMBER", "\"202612090938\"")
+        versionCode = 526593
+        versionName = "2.6.2"
+        buildConfigField("String", "BUILD_NUMBER", "\"202701011633\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

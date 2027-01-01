@@ -920,7 +920,7 @@ private fun CollectionMovieCard(
             confirmButton = {
                 Button(
                     onClick = { showRemove = false; onRemove() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE45D42))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) { Text("제거") }
             }
         )
@@ -1340,10 +1340,10 @@ private fun CollectionPosterCandidateCard(
         Surface(
             modifier = Modifier.align(Alignment.BottomEnd).padding(7.dp).size(24.dp),
             shape = RoundedCornerShape(12.dp),
-            color = Color(0xFF006B67)
+            color = MaterialTheme.colorScheme.primary
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Text(number.toString(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Text(number.toString(), color = MaterialTheme.colorScheme.onPrimary, fontSize = 10.sp, fontWeight = FontWeight.Black)
             }
         }
     }

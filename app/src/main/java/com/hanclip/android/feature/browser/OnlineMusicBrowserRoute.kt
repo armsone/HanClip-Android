@@ -639,7 +639,7 @@ fun OnlineMusicBrowserRoute(
                             BrowserFavoritesStore.save(context, favorites)
                             favoriteRemovalCandidate = null
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE45D42), contentColor = Color.White)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                     ) { Text("삭제") }
                 },
                 title = { Text("즐겨찾기를 삭제할까요?") },
@@ -939,7 +939,7 @@ private fun BrowserToolbarGlyph(
     palette: com.hanclip.android.core.theme.HanClipPalette,
     isPrimary: Boolean = false,
     isSelected: Boolean = false,
-    tint: Color = if (isPrimary) Color.White else palette.text.copy(alpha = 0.68f)
+    tint: Color = if (isPrimary) palette.onPrimary else palette.text.copy(alpha = 0.68f)
 ) {
     Surface(
         modifier = Modifier.size(32.dp),
@@ -1299,7 +1299,7 @@ private fun BrowserFavoriteManager(
                         onFavoritesChange(favorites.filterNot { it == favorite })
                         pendingRemoval = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE45D42), contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                 ) { Text("삭제") }
             },
             title = { Text("즐겨찾기를 삭제할까요?") },
@@ -1319,7 +1319,7 @@ private fun BrowserFavoriteManager(
                         onFavoritesChange(emptyList())
                         isRemoveAllConfirmationVisible = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE45D42), contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)
                 ) { Text("전체삭제") }
             },
             title = { Text("즐겨찾기를 모두 삭제할까요?") },

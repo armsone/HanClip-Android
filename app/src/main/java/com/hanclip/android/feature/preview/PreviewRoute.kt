@@ -1029,7 +1029,7 @@ private fun PreviewActionRow(
             shape = RoundedCornerShape(50),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color.Transparent,
-                contentColor = Color.White
+                contentColor = palette.onPrimary
             )
         ) {
             Icon(Icons.Outlined.Download, contentDescription = null)
@@ -1173,7 +1173,7 @@ private fun SaveOptionsSheet(
                                             shape = RoundedCornerShape(50),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = palette.primary,
-                                                contentColor = Color.White
+                                                contentColor = palette.onPrimary
                                             )
                                         ) {
                                             Icon(Icons.Outlined.Photo, contentDescription = null)
@@ -1372,16 +1372,16 @@ private fun SaveDestinationCard(
         ) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
-                color = if (primary) Color.White.copy(alpha = 0.16f) else palette.chip,
+                color = if (primary) palette.onPrimary.copy(alpha = 0.16f) else palette.chip,
                 border = BorderStroke(
                     1.dp,
-                    if (primary) Color.White.copy(alpha = 0.22f) else palette.border
+                    if (primary) palette.onPrimary.copy(alpha = 0.22f) else palette.border
                 )
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (primary) Color.White else palette.primary,
+                    tint = if (primary) palette.onPrimary else palette.primary,
                     modifier = Modifier.padding(12.dp)
                 )
             }
@@ -1395,7 +1395,7 @@ private fun SaveDestinationCard(
                 ) {
                     Text(
                         text = title,
-                        color = if (primary) Color.White else palette.text,
+                        color = if (primary) palette.onPrimary else palette.text,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
@@ -1404,16 +1404,16 @@ private fun SaveDestinationCard(
                     )
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = if (primary) Color.White.copy(alpha = 0.18f) else palette.chip,
+                        color = if (primary) palette.onPrimary.copy(alpha = 0.18f) else palette.chip,
                         border = BorderStroke(
                             1.dp,
-                            if (primary) Color.White.copy(alpha = 0.24f) else palette.border
+                            if (primary) palette.onPrimary.copy(alpha = 0.24f) else palette.border
                         )
                     ) {
                         Text(
                             text = badge,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            color = if (primary) Color.White else palette.primary,
+                            color = if (primary) palette.onPrimary else palette.primary,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.labelSmall
                         )
@@ -1421,7 +1421,7 @@ private fun SaveDestinationCard(
                 }
                 Text(
                     text = body,
-                    color = if (primary) Color.White.copy(alpha = 0.82f) else palette.subText,
+                    color = if (primary) palette.onPrimary.copy(alpha = 0.82f) else palette.subText,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

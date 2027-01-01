@@ -1,171 +1,154 @@
 package com.hanclip.android.core.theme
 
 import android.content.Context
-import androidx.compose.foundation.isSystemInDarkTheme
+import android.content.res.Configuration
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 
+data class HanClipPalette(
+    val bg: Color,
+    val solidPanel: Color,
+    val surface: Color,
+    val chip: Color,
+    val text: Color,
+    val subText: Color,
+    val primary: Color,
+    val onPrimary: Color,
+    val accentSoft: Color,
+    val border: Color,
+    val danger: Color
+) {
+    val background: Brush get() = SolidColor(bg)
+    val panel: Color get() = solidPanel
+    val secondary: Color get() = subText
+    val onSecondary: Color get() = bg
+}
+
+private val LightPalette = HanClipPalette(
+    bg = Color(0xFFF7EFE3),
+    solidPanel = Color(0xFFFFFAF1),
+    surface = Color(0xFFFFFDF8),
+    chip = Color(0xFFF0E2CC),
+    text = Color(0xFF2A1F16),
+    subText = Color(0xFF725B45),
+    primary = Color(0xFF9A4A12),
+    onPrimary = Color(0xFFFFFFFF),
+    accentSoft = Color(0xFFF6DFC0),
+    border = Color(0xFFE8D8C0),
+    danger = Color(0xFFA3204A)
+)
+
+private val NightPalette = HanClipPalette(
+    bg = Color(0xFF0C1420),
+    solidPanel = Color(0xFF121C2B),
+    surface = Color(0xFF162337),
+    chip = Color(0xFF1C2D44),
+    text = Color(0xFFE3EDF7),
+    subText = Color(0xFF8DA2B8),
+    primary = Color(0xFF4CC2E6),
+    onPrimary = Color(0xFF04202B),
+    accentSoft = Color(0xFF12324A),
+    border = Color(0xFF20324A),
+    danger = Color(0xFFF28B82)
+)
+
+private val UltronPalette = HanClipPalette(
+    bg = Color(0xFF121316),
+    solidPanel = Color(0xFF1A1C20),
+    surface = Color(0xFF202328),
+    chip = Color(0xFF272A30),
+    text = Color(0xFFE6E7EA),
+    subText = Color(0xFF8E929B),
+    primary = Color(0xFFF2566A),
+    onPrimary = Color(0xFF1A0508),
+    accentSoft = Color(0xFF3A1A20),
+    border = Color(0xFF2B2E34),
+    danger = Color(0xFFFF9A9A)
+)
+
+/** 병기스타일 테마. 선언 순서가 수동 선택 목록의 순서다. */
 enum class HanClipThemeMode(
     val storageValue: String,
-    val displayName: String,
-    val palette: HanClipPalette
+    val displayName: String
 ) {
-    Automatic(
-        "automatic",
-        "자동",
-        HanClipPalette(
-            primary = Color(0xFF072931),
-            secondary = Color(0xFF007E81),
-            background = Brush.verticalGradient(listOf(Color(0xFFF5F5F5), Color.White)),
-            text = Color(0xFF1A1A1A),
-            subText = Color(0x941A1A1A),
-            solidPanel = Color.White,
-            panel = Color(0x14007E81),
-            chip = Color(0x29007E81),
-            border = Color(0x2E072931)
-        )
-    ),
-    Light(
-        "light",
-        "라이트",
-        HanClipPalette(
-            primary = Color(0xFF002228),
-            secondary = Color(0xFF005C60),
-            background = Brush.verticalGradient(listOf(Color(0xFFD2E7E5), Color(0xFFFAFEFD))),
-            text = Color(0xFF00070C),
-            subText = Color(0x9400070C),
-            solidPanel = Color(0xFFE8F3F2),
-            panel = Color(0x2E005C60),
-            chip = Color(0x47005C60),
-            border = Color(0x5C002228)
-        )
-    ),
-    Dark(
-        "dark",
-        "다크",
-        HanClipPalette(
-            primary = Color(0xFF67E8F9),
-            secondary = Color(0xFF527387),
-            background = Brush.verticalGradient(listOf(Color(0xFF11181F), Color(0xFF0A0E12))),
-            text = Color(0xFFE8EEF2),
-            subText = Color(0xFFC9D3DC),
-            solidPanel = Color(0xFF17222C),
-            panel = Color(0x0FFFFFFF),
-            chip = Color(0x14FFFFFF),
-            border = Color(0x4D67E8F9)
-        )
-    ),
-    BlossomGlow(
-        "blossomGlow",
-        "블로섬 글로우",
-        HanClipPalette(
-            primary = Color(0xFFB23E5D),
-            secondary = Color(0xFF8B6897),
-            background = Brush.verticalGradient(listOf(Color(0xFFF7EBF1), Color(0xFFFFF8FA))),
-            text = Color(0xFF2D1F28),
-            subText = Color(0xA62D1F28),
-            solidPanel = Color(0xFFF6EDF1),
-            panel = Color(0x1A8B6897),
-            chip = Color(0x2E8B6897),
-            border = Color(0x33B23E5D)
-        )
-    ),
-    GrayscalePlay(
-        "grayscalePlay",
-        "그레이스케일 플레이",
-        HanClipPalette(
-            primary = Color(0xFF1C1C1E),
-            secondary = Color(0xFF787880),
-            background = Brush.verticalGradient(listOf(Color(0xFFE2E2E5), Color(0xFFF7F7F8))),
-            text = Color(0xFF121214),
-            subText = Color(0x99121214),
-            solidPanel = Color(0xFFF0F0F2),
-            panel = Color(0x1F787880),
-            chip = Color(0x2E787880),
-            border = Color(0x3D1C1C1E)
-        )
-    ),
-    PixelPop(
-        "pixelPop",
-        "픽셀 팝",
-        HanClipPalette(
-            primary = Color(0xFF2652FF),
-            secondary = Color(0xFFDC2F65),
-            background = Brush.verticalGradient(listOf(Color(0xFFE8EFFF), Color(0xFFF9FBFF))),
-            text = Color(0xFF0F1630),
-            subText = Color(0xFF56617F),
-            solidPanel = Color(0xFFF0F4FF),
-            panel = Color(0x162652FF),
-            chip = Color(0x26DC2F65),
-            border = Color(0x3D2652FF)
-        )
-    );
+    Automatic("auto", "자동"),
+    Light("light", "라이트"),
+    Night("night", "나이트"),
+    Ultron("ultron", "울트론");
+
+    /** 짧게 누르기 순환. 자동은 순환 대상이 아니며 첫 동작은 라이트 고정이다. */
+    fun nextInCycle(): HanClipThemeMode = when (this) {
+        Automatic, Ultron -> Light
+        Light -> Night
+        Night -> Ultron
+    }
 
     companion object {
-        val baseModes = listOf(Automatic, Light, Dark)
-        val customModes = listOf(BlossomGlow, GrayscalePlay, PixelPop)
-        val visibleModes = baseModes + customModes
-
-        fun fromStoredValueOrNull(value: String): HanClipThemeMode? =
+        /** 이전 버전의 저장값을 옮긴다. 없거나 알 수 없는 값(폐지된 테마 포함)은 자동이다. */
+        fun fromStoredValue(value: String?): HanClipThemeMode =
             entries.firstOrNull { it.storageValue == value }
-
-        fun fromStoredValue(value: String?): HanClipThemeMode {
-            return entries.firstOrNull { it.storageValue == value }
                 ?: when (value) {
-                    "readableComfort" -> Light
-                    "rosyBrown", "electricCobalt" -> Automatic
+                    "friday", "medium", "readableComfort" -> Light
+                    "jarvis", "dark" -> Night
                     else -> Automatic
                 }
-        }
     }
 }
 
-data class HanClipPalette(
-    val primary: Color,
-    val secondary: Color,
-    val background: Brush,
-    val text: Color,
-    val subText: Color,
-    val solidPanel: Color,
-    val panel: Color,
-    val chip: Color,
-    val border: Color
-)
+/** 기기 OS의 어두운 모드 여부. 앱·화면에 강제한 설정과 섞이지 않게 시스템 리소스에서 읽는다. */
+internal fun isSystemNightMode(): Boolean =
+    Resources.getSystem().configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+        Configuration.UI_MODE_NIGHT_YES
 
-private val AutomaticDarkPalette = HanClipPalette(
-    primary = Color(0xFF67E8F9),
-    secondary = Color(0xFF527387),
-    background = Brush.verticalGradient(listOf(Color(0xFF353834), Color(0xFF373A36))),
-    text = Color.White,
-    subText = Color(0xA8FFFFFF),
-    solidPanel = Color(0xFF373A36),
-    panel = Color(0x14527387),
-    chip = Color(0x24527387),
-    border = Color(0x3867E8F9)
-)
+internal val HanClipThemeMode.isDarkPalette: Boolean
+    get() = when (this) {
+        HanClipThemeMode.Automatic -> HanClipThemeStore.isSystemDark
+        HanClipThemeMode.Light -> false
+        HanClipThemeMode.Night, HanClipThemeMode.Ultron -> true
+    }
+
+internal val HanClipThemeMode.resolvedPalette: HanClipPalette
+    get() = when (this) {
+        HanClipThemeMode.Automatic ->
+            if (HanClipThemeStore.isSystemDark) NightPalette else LightPalette
+        HanClipThemeMode.Light -> LightPalette
+        HanClipThemeMode.Night -> NightPalette
+        HanClipThemeMode.Ultron -> UltronPalette
+    }
 
 val HanClipThemeMode.currentPalette: HanClipPalette
-@Composable get() = if (this == HanClipThemeMode.Automatic && isSystemInDarkTheme()) {
-        AutomaticDarkPalette
-    } else {
-        palette
-    }
+    @Composable get() = resolvedPalette
 
 object HanClipThemeStore {
     private const val PreferencesName = "hanclip_home_theme_preferences"
     private const val ThemeModeKey = "hanClipThemeMode"
-    private const val CustomThemeOrderKey = "hanClipCustomThemeOrder"
     internal var revision by mutableIntStateOf(0)
         private set
 
+    /** 화면을 켜 둔 채 기기 테마가 바뀌면 다시 그리도록 상태로 보관한다. 저장하지 않는다. */
+    internal var isSystemDark by mutableStateOf(isSystemNightMode())
+        private set
+
+    fun refreshSystemTheme() {
+        isSystemDark = isSystemNightMode()
+    }
+
     fun load(context: Context): HanClipThemeMode {
-        val raw = context.getSharedPreferences(PreferencesName, Context.MODE_PRIVATE)
-            .getString(ThemeModeKey, null)
-        return HanClipThemeMode.fromStoredValue(raw)
+        revision // 선택이 바뀌면 읽은 화면도 다시 그린다.
+        val preferences = context.getSharedPreferences(PreferencesName, Context.MODE_PRIVATE)
+        val raw = preferences.getString(ThemeModeKey, null)
+        val mode = HanClipThemeMode.fromStoredValue(raw)
+        if (raw != null && raw != mode.storageValue) {
+            preferences.edit().putString(ThemeModeKey, mode.storageValue).apply()
+        }
+        return mode
     }
 
     fun save(context: Context, mode: HanClipThemeMode) {
@@ -174,26 +157,5 @@ object HanClipThemeStore {
             .putString(ThemeModeKey, mode.storageValue)
             .apply()
         revision += 1
-    }
-
-    fun loadVisibleOrder(context: Context): List<HanClipThemeMode> {
-        val storedModes = context.getSharedPreferences(PreferencesName, Context.MODE_PRIVATE)
-            .getString(CustomThemeOrderKey, null)
-            .orEmpty()
-            .split(',')
-            .mapNotNull(HanClipThemeMode::fromStoredValueOrNull)
-            .filter { it in HanClipThemeMode.customModes }
-            .distinct()
-        return HanClipThemeMode.baseModes + storedModes +
-            HanClipThemeMode.customModes.filterNot(storedModes::contains)
-    }
-
-    fun saveCustomOrder(context: Context, modes: List<HanClipThemeMode>) {
-        val normalized = modes.filter { it in HanClipThemeMode.customModes }.distinct() +
-            HanClipThemeMode.customModes.filterNot(modes::contains)
-        context.getSharedPreferences(PreferencesName, Context.MODE_PRIVATE)
-            .edit()
-            .putString(CustomThemeOrderKey, normalized.joinToString(",") { it.storageValue })
-            .apply()
     }
 }

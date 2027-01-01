@@ -85,10 +85,6 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-private val TrimPrimary = Color(0xFF0B7A4E)
-private val TrimText = Color(0xFF14221A)
-private val TrimSubText = Color(0xFF46564C)
-private val TrimBorder = Color(0xFFD4DDD7)
 
 private enum class WaveformDragMode {
     Start,
@@ -263,7 +259,7 @@ fun VideoTrimSheet(
                     }
                     if (onDelete != null) {
                         IconButton(onClick = onDelete) {
-                            Icon(Icons.Outlined.Delete, contentDescription = "영상 삭제", tint = Color(0xFFE45D42))
+                            Icon(Icons.Outlined.Delete, contentDescription = "영상 삭제", tint = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -343,15 +339,15 @@ fun VideoTrimSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("선택 구간", color = TrimSubText)
+                    Text("선택 구간", color = palette.subText)
                     Text(
                         "${formatSeconds(startSeconds)} - ${formatSeconds(startSeconds + durationSeconds)}",
-                        color = TrimText,
+                        color = palette.text,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         impactInRangeText(clip, startSeconds, durationSeconds),
-                        color = TrimSubText,
+                        color = palette.subText,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -372,7 +368,7 @@ fun VideoTrimSheet(
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.primary,
-                            contentColor = Color.White
+                            contentColor = palette.onPrimary
                         )
                     ) {
                         Text("만들기")
@@ -447,7 +443,7 @@ private fun VideoImpactPanel(
                     onClick = onCenterOnImpact,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
-                        contentColor = Color.White
+                        contentColor = palette.onPrimary
                     )
                 ) {
                     Icon(Icons.Outlined.SportsGolf, contentDescription = null)
@@ -572,7 +568,7 @@ private fun ImpactWaveform(
             .forEach { peak ->
                 val x = (peak / safeDuration).toFloat() * size.width
                 drawLine(
-                    color = Color(0xFFE45D42),
+                    color = palette.danger,
                     start = Offset(x, 2f),
                     end = Offset(x, size.height - 2f),
                     strokeWidth = 2.8f,
@@ -604,13 +600,13 @@ private fun ImpactRangeChip(
 ) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (active) palette.primary.copy(alpha = 0.14f) else Color.White,
-        border = BorderStroke(1.dp, if (active) palette.primary.copy(alpha = 0.38f) else TrimBorder)
+        color = if (active) palette.primary.copy(alpha = 0.14f) else palette.solidPanel,
+        border = BorderStroke(1.dp, if (active) palette.primary.copy(alpha = 0.38f) else palette.border)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            color = if (active) palette.primary else TrimSubText,
+            color = if (active) palette.primary else palette.subText,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelMedium
         )
@@ -928,8 +924,8 @@ private fun TrimSliderBlock(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(title, color = TrimText, fontWeight = FontWeight.SemiBold)
-            Text(valueText, color = TrimPrimary, fontWeight = FontWeight.Bold)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+            Text(valueText, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
         Slider(
             value = value.toFloat(),

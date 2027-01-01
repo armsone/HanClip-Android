@@ -1,0 +1,6 @@
+<resources>
+    <!-- 기기가 어두운 모드면 첫 화면 배경을 나이트로 연다. 실행 후에는 선택한 테마가 덮는다. -->
+    <style name="Theme.HanClip" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FF0C1420</item>
+    </style>
+</resources>

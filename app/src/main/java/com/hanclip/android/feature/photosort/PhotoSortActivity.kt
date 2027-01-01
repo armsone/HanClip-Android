@@ -83,7 +83,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.ContextCompat
 import com.hanclip.android.core.media.ByungkiPlayerPolicy
+import com.hanclip.android.core.theme.HanClipSystemBars
 import com.hanclip.android.core.theme.HanClipTheme
+import com.hanclip.android.core.theme.applyHanClipWindowTheme
 import kotlinx.coroutines.delay
 import java.util.UUID
 
@@ -103,6 +105,7 @@ class PhotoSortActivity : ComponentActivity() {
         else Manifest.permission.READ_EXTERNAL_STORAGE
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyHanClipWindowTheme()
         val restoredSession = savedInstanceState?.getString(SESSION)?.takeIf { value ->
             runCatching { UUID.fromString(value).toString() == value }.getOrDefault(false)
         }
@@ -111,7 +114,8 @@ class PhotoSortActivity : ComponentActivity() {
         setContent {
             HanClipTheme {
                 BackHandler(enabled = model.moving) { /* Wait for confirmed individual move results. */ }
-                Surface(Modifier.fillMaxSize()) {
+                HanClipSystemBars(MaterialTheme.colorScheme.background)
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     SortScreen(model, permissionDenied, readyToRecommend, onRecommend = ::loadShared, onPermission = { permission.launch(readPermission) },
                         onClose = { if (!model.moving) { model.cancelAnalysis(); finish() } }, onMove = {
                             model.requestMove { uris ->

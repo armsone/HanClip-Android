@@ -181,7 +181,7 @@ private fun EndingSegment(
         Text(
             text,
             modifier = Modifier.padding(vertical = 11.dp),
-            color = if (selected) Color.White else palette.primary,
+            color = if (selected) palette.onPrimary else palette.primary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             fontWeight = FontWeight.Bold
         )

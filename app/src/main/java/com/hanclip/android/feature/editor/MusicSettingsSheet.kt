@@ -410,7 +410,7 @@ private fun MusicUsageSegmentedControl(
                     ) {
                         Text(
                             title,
-                            color = if (selected) Color.White else palette.subText,
+                            color = if (selected) palette.onPrimary else palette.subText,
                             fontSize = 13.sp,
                             lineHeight = 18.sp,
                             fontWeight = FontWeight.SemiBold

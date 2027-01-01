@@ -52,10 +52,6 @@ import com.hanclip.android.core.media.MediaImportReader
 import com.hanclip.android.core.model.ClipItem
 import com.hanclip.android.core.theme.HanClipPalette
 
-private val SheetPrimary = Color(0xFF0B7A4E)
-private val SheetText = Color(0xFF14221A)
-private val SheetSubText = Color(0xFF46564C)
-private val SheetBorder = Color(0xFFD4DDD7)
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -141,10 +137,10 @@ fun PhotoDurationSheet(
                         onClick = { duration = seconds },
                         label = { Text("%.1f초".format(seconds), fontWeight = FontWeight.SemiBold) },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = Color.White,
+                            containerColor = palette.solidPanel,
                             labelColor = palette.text,
                             selectedContainerColor = palette.primary,
-                            selectedLabelColor = Color.White
+                            selectedLabelColor = palette.onPrimary
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
@@ -166,10 +162,10 @@ fun PhotoDurationSheet(
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        containerColor = Color.White,
+                        containerColor = palette.solidPanel,
                         labelColor = palette.text,
                         selectedContainerColor = palette.primary,
-                        selectedLabelColor = Color.White
+                        selectedLabelColor = palette.onPrimary
                     ),
                     border = FilterChipDefaults.filterChipBorder(
                         enabled = true,
@@ -187,7 +183,7 @@ fun PhotoDurationSheet(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.primary,
-                    contentColor = Color.White
+                    contentColor = palette.onPrimary
                 )
             ) {
                 Text("이 사진만 %.1f초 적용".format(duration))

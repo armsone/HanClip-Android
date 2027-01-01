@@ -632,7 +632,7 @@ fun CalendarMediaPickerSheet(
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
-                        contentColor = Color.White
+                        contentColor = palette.onPrimary
                     )
                 ) {
                     Icon(Icons.Outlined.MovieCreation, contentDescription = null)
@@ -875,9 +875,9 @@ private fun RecentPickerHeader(
             shape = RoundedCornerShape(50),
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.primary,
-                contentColor = Color.White,
+                contentColor = palette.onPrimary,
                 disabledContainerColor = palette.subText.copy(alpha = 0.38f),
-                disabledContentColor = Color.White.copy(alpha = 0.72f)
+                disabledContentColor = palette.onPrimary.copy(alpha = 0.72f)
             )
         ) {
             Text(
@@ -1354,7 +1354,7 @@ private fun StandardPickerBottomActions(
             onClick = onImport,
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.primary,
-                contentColor = Color.White,
+                contentColor = palette.onPrimary,
                 disabledContainerColor = palette.chip,
                 disabledContentColor = palette.subText
             )
@@ -1503,7 +1503,7 @@ private fun CalendarSheetHeader(
                     MediaPickerSheetMode.Calendar -> Icons.Outlined.CalendarMonth
                 },
                 contentDescription = null,
-                tint = Color.White,
+                tint = palette.onPrimary,
                 modifier = Modifier.padding(8.dp)
             )
         }
@@ -1565,7 +1565,7 @@ private fun CalendarMonthGrid(
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = label,
-                            color = Color.White,
+                            color = palette.onPrimary,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center
@@ -1622,7 +1622,7 @@ private fun CalendarDayCell(
                 shape = CircleShape,
                 color = when {
                     count == 0 -> Color.Transparent
-                    selected -> Color.White.copy(alpha = 0.28f)
+                    selected -> palette.onPrimary.copy(alpha = 0.28f)
                     else -> palette.chip
                 }
             ) {}
@@ -1630,7 +1630,7 @@ private fun CalendarDayCell(
                 text = date.dayOfMonth.toString(),
                 modifier = Modifier.align(if (holidayName == null) Alignment.Center else Alignment.TopCenter).padding(top = if (holidayName == null) 0.dp else 3.dp),
                 color = when {
-                    selected -> Color.White
+                    selected -> palette.onPrimary
                     holidayName != null || date.dayOfWeek.value == 7 -> palette.primary
                     date.dayOfWeek.value == 6 -> palette.secondary
                     else -> palette.text
@@ -1641,7 +1641,7 @@ private fun CalendarDayCell(
                 Text(
                     text = it.take(7),
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp),
-                    color = if (selected) Color.White.copy(alpha = 0.88f) else palette.primary,
+                    color = if (selected) palette.onPrimary.copy(alpha = 0.88f) else palette.primary,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -2216,7 +2216,7 @@ private fun VideoDurationFilterDialog(
                             Text(
                                 candidate.title,
                                 modifier = Modifier.padding(vertical = 9.dp),
-                                color = if (comparison == candidate) Color.White else palette.text,
+                                color = if (comparison == candidate) palette.onPrimary else palette.text,
                                 textAlign = TextAlign.Center,
                                 fontWeight = FontWeight.Bold
                             )
@@ -2677,7 +2677,7 @@ private fun CalendarMediaThumb(
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         "✓",
-                        color = Color.White,
+                        color = palette.onSecondary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )

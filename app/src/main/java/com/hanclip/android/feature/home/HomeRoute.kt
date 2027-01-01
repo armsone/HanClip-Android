@@ -24,7 +24,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -128,7 +127,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -147,10 +145,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -185,6 +183,7 @@ import com.hanclip.android.core.theme.HanClipThemeMode
 import com.hanclip.android.core.theme.HanClipThemeStore
 import com.hanclip.android.core.theme.HanClipSystemBars
 import com.hanclip.android.core.theme.currentPalette
+import com.hanclip.android.core.theme.icon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -250,9 +249,6 @@ fun HomeRoute(
     val coroutineScope = rememberCoroutineScope()
     var themeMode by remember {
         mutableStateOf(HanClipThemeStore.load(context))
-    }
-    var orderedThemeModes by remember {
-        mutableStateOf(HanClipThemeStore.loadVisibleOrder(context))
     }
     var showThemeSelection by remember { mutableStateOf(false) }
     var themeNotice by remember { mutableStateOf<String?>(null) }
@@ -472,13 +468,13 @@ fun HomeRoute(
             Spacer(Modifier.height(6.dp))
             HomeHeader(
                 palette = palette,
+                themeMode = themeMode,
                 onCycleTheme = {
-                    val modes = orderedThemeModes
-                    val currentIndex = modes.indexOf(themeMode).coerceAtLeast(0)
-                    val nextMode = modes[(currentIndex + 1) % modes.size]
+                    val nextMode = themeMode.nextInCycle()
                     themeMode = nextMode
                     HanClipThemeStore.save(context, nextMode)
-                    themeNotice = "${nextMode.displayName}로 변경했습니다."
+                    val particle = if (nextMode == HanClipThemeMode.Ultron) "으로" else "로"
+                    themeNotice = "${nextMode.displayName}$particle 변경했습니다."
                 },
                 onOpenThemeSelection = {
                     hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -576,7 +572,6 @@ fun HomeRoute(
             SettingsInfoScreen(
                 palette = palette,
                 themeMode = themeMode,
-                orderedThemeModes = orderedThemeModes,
                 sleepPreventionMode = sleepPreventionMode,
                 watermarkSettings = watermarkSettings,
                 onThemeModeChange = { mode ->
@@ -603,7 +598,7 @@ fun HomeRoute(
                 Text(
                     text = notice,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    color = Color.White,
+                    color = palette.onPrimary,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -613,23 +608,9 @@ fun HomeRoute(
     if (showThemeSelection) {
         ThemeSelectionDialog(
             selectedMode = themeMode,
-            orderedModes = orderedThemeModes,
             onSelect = { mode ->
                 themeMode = mode
                 HanClipThemeStore.save(context, mode)
-            },
-            onMoveCustomTheme = { mode, direction ->
-                val customOrder = orderedThemeModes
-                    .filter { it in HanClipThemeMode.customModes }
-                    .toMutableList()
-                val fromIndex = customOrder.indexOf(mode)
-                val toIndex = (fromIndex + direction).coerceIn(customOrder.indices)
-                if (fromIndex >= 0 && fromIndex != toIndex) {
-                    customOrder.removeAt(fromIndex)
-                    customOrder.add(toIndex, mode)
-                    orderedThemeModes = HanClipThemeMode.baseModes + customOrder
-                    HanClipThemeStore.saveCustomOrder(context, customOrder)
-                }
             },
             onDismiss = { showThemeSelection = false }
         )
@@ -646,7 +627,7 @@ fun HomeRoute(
                         onRemoveEditableProject(summary)
                         editableRemovalCandidate = null
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE45D42))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) { Text("삭제") }
             },
             title = { Text("이 영화를 삭제할까요?") },
@@ -684,7 +665,7 @@ fun HomeRoute(
                     onClick = { showPinLimitAlert = false },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
-                        contentColor = Color.White
+                        contentColor = palette.onPrimary
                     )
                 ) {
                     Text("확인")
@@ -739,7 +720,10 @@ fun HomeRoute(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                         )
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.primary)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary
+                    )
                 ) {
                     Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
@@ -788,10 +772,6 @@ data class DraftProjectSummary(
     val displayByteCount: Long = 0L
 )
 
-private val HomePrimary = Color(0xFF0B7A4E)
-private val HomeText = Color(0xFF14221A)
-private val HomeSubText = Color(0xFF46564C)
-private val HomeBorder = Color(0xFFD4DDD7)
 private const val HomeSavedMovieSlotCount = 10
 private const val HomeReleasedMovieColumnCount = 5
 private const val HomeThumbnailCacheSizeKb = 8 * 1024
@@ -890,9 +870,7 @@ private fun Bitmap.scaledDownToLongEdge(targetLongEdgePx: Int): Bitmap {
 @Composable
 private fun ThemeSelectionDialog(
     selectedMode: HanClipThemeMode,
-    orderedModes: List<HanClipThemeMode>,
     onSelect: (HanClipThemeMode) -> Unit,
-    onMoveCustomTheme: (HanClipThemeMode, Int) -> Unit,
     onDismiss: () -> Unit
 ) {
     val selectedPalette = selectedMode.currentPalette
@@ -922,19 +900,13 @@ private fun ThemeSelectionDialog(
                     style = MaterialTheme.typography.titleMedium
                 )
                 ThemePaletteSummary(selectedMode)
-                val reorderableModes = orderedModes.filter { it in HanClipThemeMode.customModes }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    orderedModes.forEach { mode ->
-                        val reorderIndex = reorderableModes.indexOf(mode)
+                    HanClipThemeMode.entries.forEach { mode ->
                         ThemeSelectionRow(
                             mode = mode,
                             selected = mode == selectedMode,
                             textColor = selectedPalette.text,
-                            onClick = { onSelect(mode) },
-                            canReorder = mode in HanClipThemeMode.customModes,
-                            canMoveUp = reorderIndex > 0,
-                            canMoveDown = reorderIndex in 0 until reorderableModes.lastIndex,
-                            onMove = { direction -> onMoveCustomTheme(mode, direction) }
+                            onClick = { onSelect(mode) }
                         )
                     }
                 }
@@ -943,7 +915,7 @@ private fun ThemeSelectionDialog(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = selectedPalette.primary,
-                        contentColor = Color.White
+                        contentColor = selectedPalette.onPrimary
                     )
                 ) {
                     Text("확인", fontWeight = FontWeight.Bold)
@@ -987,7 +959,7 @@ private fun ThemePaletteSummary(mode: HanClipThemeMode) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemePaletteChip("Main", "선택/실행", palette.primary, palette)
                 ThemePaletteChip("Sub", "구조/그룹", palette.secondary, palette)
-                ThemePaletteChip("BG", "배경", palette.chip, palette)
+                ThemePaletteChip("BG", "배경", palette.bg, palette)
                 ThemePaletteChip("Text", "정보", palette.text, palette)
             }
         }
@@ -1035,47 +1007,15 @@ private fun ThemeSelectionRow(
     mode: HanClipThemeMode,
     selected: Boolean,
     textColor: Color,
-    onClick: () -> Unit,
-    canReorder: Boolean,
-    canMoveUp: Boolean,
-    canMoveDown: Boolean,
-    onMove: (Int) -> Unit
+    onClick: () -> Unit
 ) {
     val palette = mode.currentPalette
-    val hapticFeedback = LocalHapticFeedback.current
-    val dragThreshold = with(LocalDensity.current) { 28.dp.toPx() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(16.dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .then(
-                if (canReorder) {
-                    Modifier.semantics {
-                        customActions = listOf(
-                            if (canMoveUp) {
-                                CustomAccessibilityAction("테마 위로 이동") {
-                                    onMove(-1)
-                                    true
-                                }
-                            } else {
-                                null
-                            },
-                            if (canMoveDown) {
-                                CustomAccessibilityAction("테마 아래로 이동") {
-                                    onMove(1)
-                                    true
-                                }
-                            } else {
-                                null
-                            }
-                        ).filterNotNull()
-                    }
-                } else {
-                    Modifier
-                }
-            )
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1088,10 +1028,16 @@ private fun ThemeSelectionRow(
         ) {
             if (selected) {
                 Box(
-                    modifier = Modifier.padding(5.dp).background(Color.White, CircleShape)
+                    modifier = Modifier.padding(5.dp).background(palette.onPrimary, CircleShape)
                 )
             }
         }
+        Icon(
+            mode.icon,
+            contentDescription = null,
+            tint = palette.primary,
+            modifier = Modifier.size(24.dp)
+        )
         Text(
             mode.displayName,
             modifier = Modifier.weight(1f),
@@ -1101,45 +1047,11 @@ private fun ThemeSelectionRow(
             overflow = TextOverflow.Ellipsis
         )
         if (mode != HanClipThemeMode.Automatic) Row(
-            modifier = Modifier
-                .then(
-                    if (canReorder) {
-                        Modifier.pointerInput(mode, dragThreshold) {
-                            var accumulatedY = 0f
-                            detectDragGesturesAfterLongPress(
-                                onDragStart = {
-                                    accumulatedY = 0f
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                },
-                                onDragEnd = { accumulatedY = 0f },
-                                onDragCancel = { accumulatedY = 0f },
-                                onDrag = { change, dragAmount ->
-                                    change.consume()
-                                    accumulatedY += dragAmount.y
-                                    if (abs(accumulatedY) >= dragThreshold) {
-                                        onMove(if (accumulatedY > 0) 1 else -1)
-                                        accumulatedY = 0f
-                                    }
-                                }
-                            )
-                        }
-                    } else {
-                        Modifier
-                    }
-                ),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             ThemeColorSwatch(palette.primary)
             ThemeColorSwatch(palette.secondary)
-            if (canReorder) {
-                Icon(
-                    Icons.Outlined.DragIndicator,
-                    contentDescription = "길게 눌러 테마 순서 변경",
-                    tint = textColor.copy(alpha = 0.58f),
-                    modifier = Modifier.size(18.dp)
-                )
-            }
         }
     }
 }
@@ -1158,6 +1070,7 @@ private fun ThemeColorSwatch(color: Color) {
 @OptIn(ExperimentalFoundationApi::class)
 private fun HomeHeader(
     palette: HanClipPalette,
+    themeMode: HanClipThemeMode,
     onCycleTheme: () -> Unit,
     onOpenThemeSelection: () -> Unit,
     onOpenInfo: () -> Unit,
@@ -1169,6 +1082,8 @@ private fun HomeHeader(
 ) {
     var showMediaMenu by remember { mutableStateOf(false) }
     val hapticFeedback = LocalHapticFeedback.current
+    val themeButtonDescription = "HanClip 로고, 병기스타일 테마: ${themeMode.displayName} " +
+        "(누르면 ${themeMode.nextInCycle().displayName}, 길게 누르면 목록)"
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -1177,7 +1092,7 @@ private fun HomeHeader(
         Box(
             modifier = Modifier
                 .clearAndSetSemantics {
-                    contentDescription = "HanClip 로고, 눌러 테마 변경, 길게 눌러 테마 선택"
+                    contentDescription = themeButtonDescription
                     onClick(label = "테마 변경") {
                         onCycleTheme()
                         true
@@ -1358,7 +1273,6 @@ fun HanClipBrandCapsule(palette: HanClipPalette? = null) {
 private fun SettingsInfoScreen(
     palette: HanClipPalette,
     themeMode: HanClipThemeMode,
-    orderedThemeModes: List<HanClipThemeMode>,
     sleepPreventionMode: SleepPreventionMode,
     watermarkSettings: WatermarkSettings,
     onThemeModeChange: (HanClipThemeMode) -> Unit,
@@ -1455,7 +1369,6 @@ private fun SettingsInfoScreen(
                     ThemeSettingsCard(
                         palette = palette,
                         selectedMode = themeMode,
-                        orderedModes = orderedThemeModes,
                         expanded = themeMenuExpanded,
                         onExpandedChange = { themeMenuExpanded = it },
                         onSelect = onThemeModeChange
@@ -1521,7 +1434,6 @@ private fun SettingsInfoScreen(
 private fun ThemeSettingsCard(
     palette: HanClipPalette,
     selectedMode: HanClipThemeMode,
-    orderedModes: List<HanClipThemeMode>,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     onSelect: (HanClipThemeMode) -> Unit
@@ -1553,14 +1465,15 @@ private fun ThemeSettingsCard(
                 expanded = expanded,
                 onDismissRequest = { onExpandedChange(false) }
             ) {
-                orderedModes.forEach { mode ->
+                HanClipThemeMode.entries.forEach { mode ->
                     DropdownMenuItem(
                         text = { Text(mode.displayName) },
-                        leadingIcon = {
-                            Icon(
-                                if (mode == selectedMode) Icons.Outlined.Check else Icons.Outlined.Palette,
-                                contentDescription = null
-                            )
+                        modifier = Modifier.semantics { selected = mode == selectedMode },
+                        leadingIcon = { Icon(mode.icon, contentDescription = null) },
+                        trailingIcon = if (mode == selectedMode) {
+                            { Icon(Icons.Outlined.Check, contentDescription = null) }
+                        } else {
+                            null
                         },
                         onClick = {
                             onSelect(mode)
@@ -1862,7 +1775,7 @@ private fun CopyrightSegment(
             Text(
                 text,
                 modifier = Modifier.wrapContentSize(Alignment.Center).padding(horizontal = 14.dp),
-                color = if (selected) Color.White else palette.primary,
+                color = if (selected) palette.onPrimary else palette.primary,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp
             )
@@ -2437,7 +2350,7 @@ private fun importantInfoItems(): List<Pair<String, String>> = listOf(
         첫 화면 하단의 i 원형 유리 버튼입니다. 카피라이터 설정과 설정 정보를 보여주는 창이며, 만든 사람의 GitHub를 열 수 있습니다.
     """.trimIndent(),
     "로고" to """
-        상단의 앱 심볼과 HanClip 글자 부분입니다. 첫 화면에서 누르면 다음 테마로 바뀌고 2초 동안 변경된 테마를 알려주며, 길게 누르면 테마 선택창을 엽니다. 화면에 따라 닫기와 첫 화면 이동의 기준점으로도 사용합니다.
+        상단의 앱 심볼과 HanClip 글자 부분입니다. 첫 화면에서 누르면 라이트, 나이트, 울트론 순서로 바뀌고 2초 동안 변경된 테마를 알려주며, 길게 누르면 테마 선택창을 엽니다. 화면에 따라 닫기와 첫 화면 이동의 기준점으로도 사용합니다.
     """.trimIndent(),
     "첫 화면" to """
         앱 실행 후 영화 프리셋과 저장된 영화 목록이 보이는 홈 화면입니다.
@@ -2506,7 +2419,7 @@ private fun importantInfoItems(): List<Pair<String, String>> = listOf(
         컬렉션 재생, 웹에서 찾은 동영상 보기, 완성본 시사회가 함께 사용하는 공통 동영상 플레이어입니다. 실제 기기 방향에 맞춰 앱 화면과 안전영역을 전환하며 가로 화면에서는 화면 맞춤과 채우기를 선택할 수 있습니다. 화면을 한 번 누르면 재생하거나 멈추고, 가로 밀기로 재생 위치를 찾습니다. 위로 밀어 시작하면 손을 떼기 전까지 시스템 볼륨 조절로 유지되어 아래로 되돌릴 때 바로 음량이 낮아지며, 아래로 밀어 시작하면 플레이어를 닫습니다. 핀치로 0.5배부터 4배까지 확대·축소하고 확대 상태에서 화면을 이동하며 더블 탭하면 100% 크기로 돌아갑니다.
     """.trimIndent(),
     "테마 선택창" to """
-        로고를 길게 눌렀을 때 테마를 선택하는 창입니다.
+        로고를 길게 눌렀을 때 자동, 라이트, 나이트, 울트론 중 하나를 선택하는 창입니다. 자동은 기기의 밝은 모드에서는 라이트, 어두운 모드에서는 나이트를 바로 적용합니다. 직접 고른 테마는 기기 설정이 바뀌어도 그대로 유지합니다.
     """.trimIndent(),
     "첫 화면 이동 팝업" to """
         편집 중 로고를 눌렀을 때 홈 + 저장, 홈으로를 선택하는 창입니다.
@@ -2831,8 +2744,8 @@ private fun SharedInboxActionButton(
         modifier = modifier.height(58.dp),
         shape = RoundedCornerShape(18.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = palette.secondary.copy(alpha = 0.92f),
-            contentColor = Color.White
+            containerColor = palette.secondary,
+            contentColor = palette.onSecondary
         ),
         border = BorderStroke(1.dp, palette.secondary.copy(alpha = 0.32f)),
         contentPadding = PaddingValues(horizontal = 6.dp)
@@ -2967,20 +2880,20 @@ private fun PresetTile(
                             painter = painterResource(R.drawable.aishot_icon),
                             contentDescription = null,
                             modifier = Modifier.size(25.dp),
-                            colorFilter = ColorFilter.tint(Color.White)
+                            colorFilter = ColorFilter.tint(palette.onPrimary)
                         )
                     } else if (iconResId != null) {
                         Icon(
                             painter = painterResource(iconResId),
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = palette.onPrimary,
                             modifier = Modifier.size(19.dp)
                         )
                     } else if (icon != null) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = palette.onPrimary,
                             modifier = Modifier.size(19.dp)
                         )
                     }
@@ -3388,7 +3301,10 @@ private fun ReleasedMovieThumbnailCard(
                 Button(
                     enabled = titleDraft.isNotBlank(),
                     onClick = { onRename(titleDraft); showRename = false },
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.primary)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary
+                    )
                 ) { Text("저장") }
             }
         )
@@ -3406,7 +3322,7 @@ private fun ReleasedMovieThumbnailCard(
             confirmButton = {
                 Button(
                     onClick = { showRemove = false; onRemove() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE45D42))
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) { Text("제거") }
             }
         )
@@ -3607,10 +3523,10 @@ private fun AiShotMovieCard(
                 onLongClickLabel = "AiShot 완성본 작업 열기"
             ),
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
             width = if (isRecentlySaved) 1.5.dp else 1.dp,
-            color = if (isRecentlySaved) HomePrimary.copy(alpha = 0.52f) else HomeBorder
+            color = if (isRecentlySaved) MaterialTheme.colorScheme.primary.copy(alpha = 0.52f) else MaterialTheme.colorScheme.outlineVariant
         )
     ) {
         Box {
@@ -3635,7 +3551,7 @@ private fun AiShotMovieCard(
                     Text(
                         homeAiShotDateText(summary.updatedAtMillis),
                         modifier = Modifier.weight(1f, fill = false),
-                        color = HomeText,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelMedium,
                         maxLines = 1,
@@ -3650,7 +3566,7 @@ private fun AiShotMovieCard(
                 }
                 Text(
                     compactSavedMovieDetailText(summary, includeByteCount = false),
-                    color = HomeSubText,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -3757,7 +3673,7 @@ private fun MiniAiShotAction(
             modifier = Modifier
                 .size(22.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFFEAF5F0)),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
             icon()
@@ -3794,14 +3710,14 @@ private fun SavedProjectCategoryHeader(
                     Image(
                         painter = painterResource(R.drawable.aishot_icon),
                         contentDescription = null,
-                        colorFilter = ColorFilter.tint(Color.White),
+                        colorFilter = ColorFilter.tint(palette.onPrimary),
                         modifier = Modifier.padding(5.dp)
                     )
                 } else if (icon != null) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = palette.onPrimary,
                         modifier = Modifier.padding(6.dp)
                     )
                 }
@@ -3899,7 +3815,7 @@ private fun DraftProjectRow(
                             Image(
                                 painter = painterResource(R.drawable.aishot_icon),
                                 contentDescription = "AiShot 계속",
-                                colorFilter = ColorFilter.tint(Color.White),
+                                colorFilter = ColorFilter.tint(palette.onPrimary),
                                 modifier = Modifier.padding(8.dp)
                             )
                         }
@@ -3953,7 +3869,7 @@ private fun EditableProjectThumbnail(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White),
+            .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center
     ) {
         bitmap?.let {
@@ -3966,7 +3882,7 @@ private fun EditableProjectThumbnail(
         } ?: Icon(
             imageVector = Icons.Outlined.Movie,
             contentDescription = null,
-            tint = HomePrimary
+            tint = MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -3991,7 +3907,7 @@ private fun EditableProjectThumbnailStrip(
         if (summary.clipCount > frameUris.size + 1) {
             Text(
                 "·",
-                color = HomeSubText,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Black,
                 style = MaterialTheme.typography.labelLarge
             )
@@ -4012,7 +3928,7 @@ private fun EditableProjectFrame(uriString: String, modifier: Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(HomePrimary.copy(alpha = 0.10f))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
     ) {
         bitmap?.let {
             Image(
@@ -4029,13 +3945,13 @@ private fun EditableProjectFrame(uriString: String, modifier: Modifier) {
 private fun DraftInfoPill(text: String) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = Color.White,
-        border = BorderStroke(1.dp, HomeBorder)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            color = HomePrimary,
+            color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1,
@@ -4100,8 +4016,8 @@ private fun EmptySavedProjectRow() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
-        border = BorderStroke(1.dp, HomeBorder)
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
@@ -4111,14 +4027,14 @@ private fun EmptySavedProjectRow() {
             Icon(
                 imageVector = Icons.Outlined.FolderOpen,
                 contentDescription = null,
-                tint = HomeSubText
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Column(Modifier.weight(1f)) {
-                Text("최근 항목 없음", fontWeight = FontWeight.SemiBold, color = HomeText)
+                Text("최근 항목 없음", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     "사진과 영상을 골라 완성본을 만들면 HanClip 앨범 저장 이력이 여기에 표시됩니다.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = HomeSubText
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -4318,13 +4234,13 @@ private fun CompactSavedMovieIconButton(
 private fun NewSavedMovieBadge() {
     Surface(
         shape = RoundedCornerShape(50),
-        color = Color(0xFFEB3B45).copy(alpha = 0.13f),
-        border = BorderStroke(1.dp, Color(0xFFEB3B45).copy(alpha = 0.32f))
+        color = MaterialTheme.colorScheme.error.copy(alpha = 0.13f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.32f))
     ) {
         Text(
             text = "방금 완성",
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-            color = Color(0xFFC8212C),
+            color = MaterialTheme.colorScheme.error,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1
@@ -4336,13 +4252,13 @@ private fun NewSavedMovieBadge() {
 private fun PinnedSavedMovieBadge() {
     Surface(
         shape = RoundedCornerShape(50),
-        color = HomePrimary.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, HomePrimary.copy(alpha = 0.28f))
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
     ) {
         Text(
             text = "고정",
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-            color = HomePrimary,
+            color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.labelSmall,
             maxLines = 1
@@ -4399,7 +4315,7 @@ private fun ExportedMovieThumbnail(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFFEAF5F0)),
+            .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
         bitmap?.let {
@@ -4416,12 +4332,12 @@ private fun ExportedMovieThumbnail(
             Icon(
                 imageVector = Icons.Outlined.Movie,
                 contentDescription = null,
-                tint = HomePrimary,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )
             Text(
                 "HanClip",
-                color = HomePrimary,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Black,
                 style = MaterialTheme.typography.labelSmall,
                 maxLines = 1
@@ -4511,7 +4427,7 @@ private fun ExportedMovieThumbnailStrip(
         if (summary.clipCount > bitmaps.size) {
             Text(
                 "....",
-                color = HomeSubText.copy(alpha = 0.62f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.62f),
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.labelMedium,
                 maxLines = 1

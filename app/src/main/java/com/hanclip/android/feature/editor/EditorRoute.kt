@@ -845,7 +845,7 @@ fun EditorRoute(
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = palette.primary,
-                            contentColor = Color.White
+                            contentColor = palette.onPrimary
                         )
                     ) {
                         Text("확인")
@@ -881,8 +881,8 @@ fun EditorRoute(
                             viewModel.resetProject(context)
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE45D42),
-                            contentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
                         )
                     ) {
                         Text("초기화")
@@ -918,8 +918,8 @@ fun EditorRoute(
                             viewModel.removeClip(targetId)
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE45D42),
-                            contentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
                         )
                     ) {
                         Text("제외")
@@ -998,7 +998,7 @@ fun EditorRoute(
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = palette.primary,
-                                contentColor = Color.White
+                                contentColor = palette.onPrimary
                             )
                         ) {
                             Text("저장 후 홈")
@@ -1523,18 +1523,6 @@ private fun fileChooserWithCx(
     }
 }
 
-private val EditorBackground = Brush.verticalGradient(
-    listOf(
-        Color(0xFFFAFCFA),
-        Color(0xFFF4F7F5)
-    )
-)
-
-private val HanPrimary = Color(0xFF0B7A4E)
-private val HanText = Color(0xFF14221A)
-private val HanSubText = Color(0xFF46564C)
-private val HanBorder = Color(0xFFD4DDD7)
-private val HanChipSurface = Color.White
 
 @Composable
 private fun EditorHeader(
@@ -1848,7 +1836,7 @@ private fun ExportConfirmationDialog(
                 onClick = onConfirm,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = palette.primary,
-                    contentColor = Color.White
+                    contentColor = palette.onPrimary
                 )
             ) {
                 Icon(Icons.Outlined.MovieCreation, contentDescription = null)
@@ -2416,7 +2404,7 @@ private fun QuickDurationDialog(
                                             } else {
                                                 palette.secondary.copy(alpha = 0.08f)
                                             },
-                                            contentColor = if (selected) Color.White else palette.text
+                                            contentColor = if (selected) palette.onPrimary else palette.text
                                         ),
                                         border = null
                                     ) {
@@ -2464,7 +2452,7 @@ private fun QuickDurationDialog(
                                     selectedDurationChoice == "음악시간" &&
                                     kotlin.math.abs(targetDurationSeconds - musicTargetDuration) < 0.01
                                 ) {
-                                    Color.White
+                                    palette.onPrimary
                                 } else {
                                     palette.text
                                 }
@@ -2581,7 +2569,7 @@ private fun QuickDurationDialog(
                 ) {
                     Text(
                         "${sceneCount}개 화면을 ${formatQuickDuration(estimatedTotalDuration)}로 만들기",
-                        color = Color.White,
+                        color = palette.onPrimary,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 17.sp,
                         lineHeight = 22.sp
@@ -2629,7 +2617,7 @@ private fun QuickRatioChoice(
                 if (label == "첫\n사진") {
                     Text(
                         label,
-                        color = if (selected) Color.White else palette.text.copy(alpha = 0.88f),
+                        color = if (selected) palette.onPrimary else palette.text.copy(alpha = 0.88f),
                         fontSize = 10.sp,
                         lineHeight = 10.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -2648,7 +2636,7 @@ private fun QuickRatioChoice(
                             .size(width = iconWidth, height = iconHeight)
                             .border(
                                 2.dp,
-                                if (selected) Color.White else palette.text.copy(alpha = 0.88f),
+                                if (selected) palette.onPrimary else palette.text.copy(alpha = 0.88f),
                                 RoundedCornerShape(2.dp)
                             )
                     )
@@ -2742,7 +2730,7 @@ private fun ImportActionRow(
             onClick = onPickMedia,
             colors = ButtonDefaults.buttonColors(
                 containerColor = palette.primary,
-                contentColor = Color.White
+                contentColor = palette.onPrimary
             )
         ) {
             Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
@@ -2770,7 +2758,7 @@ private fun ImportActionRow(
                 onClick = onPickVideos,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = palette.secondary,
-                    contentColor = Color.White
+                    contentColor = palette.onSecondary
                 )
             ) {
                 Icon(Icons.Outlined.MovieCreation, contentDescription = null)
@@ -2895,7 +2883,7 @@ private fun EmptyClipPanel(
                     onClick = onPickMedia,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
-                        contentColor = Color.White
+                        contentColor = palette.onPrimary
                     )
                 ) {
                     Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
@@ -2907,7 +2895,7 @@ private fun EmptyClipPanel(
                     onClick = onPickVideos,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.secondary,
-                        contentColor = Color.White
+                        contentColor = palette.onSecondary
                     )
                 ) {
                     Icon(Icons.Outlined.MovieCreation, contentDescription = null)
@@ -2982,7 +2970,7 @@ private fun ReorderStrip(
                     modifier = Modifier.height(48.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
-                        contentColor = Color.White
+                        contentColor = palette.onPrimary
                     )
                 ) {
                     Text("완료")
@@ -3127,8 +3115,8 @@ private fun ImportStatusPanel(message: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFFEAF5F0),
-        border = BorderStroke(1.dp, Color(0xFFD4E8DD))
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
@@ -3138,20 +3126,20 @@ private fun ImportStatusPanel(message: String) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
                 strokeWidth = 2.5.dp,
-                color = Color(0xFF1D7F55),
-                trackColor = Color(0xFFCDE5D8)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.outlineVariant
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = message.ifBlank { "사진/영상을 클립으로 준비하는 중..." },
-                    color = Color(0xFF1D4F38),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "고른 번호순으로 배치하고, 영상은 스윙 타격점 기준 자동 컷을 준비합니다.",
-                    color = Color(0xFF4F7B64),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -3187,7 +3175,7 @@ private fun AutoSegmentStatusPanel(
                 Icon(
                     Icons.Outlined.AutoFixHigh,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = palette.onPrimary,
                     modifier = Modifier.padding(8.dp)
                 )
             }
@@ -3363,10 +3351,10 @@ private fun WorkProgressOverlay(
                 if (onCancel != null) {
                     OutlinedButton(
                         onClick = onCancel,
-                        border = BorderStroke(1.dp, Color(0xFFF0C6BC)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.38f)),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = palette.solidPanel,
-                            contentColor = Color(0xFFE45D42)
+                            contentColor = MaterialTheme.colorScheme.error
                         )
                     ) {
                         Text(if (isExporting) "만들기 취소" else "가져오기 취소", fontWeight = FontWeight.Bold)
@@ -3950,7 +3938,7 @@ private fun CompactChoice(
             Text(
                 text,
                 modifier = Modifier.padding(horizontal = 10.dp),
-                color = if (!enabled) palette.subText.copy(alpha = 0.45f) else if (selected) Color.White else palette.text,
+                color = if (!enabled) palette.subText.copy(alpha = 0.45f) else if (selected) palette.onPrimary else palette.text,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.SemiBold
@@ -4016,8 +4004,8 @@ private fun clearFilterChipColors(palette: HanClipPalette) = FilterChipDefaults.
     labelColor = palette.text,
     iconColor = palette.subText,
     selectedContainerColor = palette.primary,
-    selectedLabelColor = Color.White,
-    selectedLeadingIconColor = Color.White
+    selectedLabelColor = palette.onPrimary,
+    selectedLeadingIconColor = palette.onPrimary
 )
 
 @Composable
@@ -4088,7 +4076,7 @@ private fun CompactClipRow(
                         Text(
                             "${clip.similarPhotoGroupCount}",
                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                            color = Color.White,
+                            color = palette.onSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -4379,7 +4367,7 @@ private fun ClipRow(
                             Text(
                                 text = "${clip.similarPhotoGroupCount}",
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
-                                color = Color.White,
+                                color = palette.onSecondary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Black
                             )
@@ -4718,7 +4706,7 @@ private fun ClipPreviewDialog(
                                     .padding(3.dp)
                                     .background(palette.primary.copy(alpha = 0.82f), CircleShape)
                                     .padding(horizontal = 5.dp, vertical = 2.dp),
-                                color = Color.White,
+                                color = palette.onPrimary,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold
                             )
@@ -4760,13 +4748,13 @@ private fun ClipPreviewDialog(
                                 }
                             }
                             OutlinedButton(onClick = { isDeleteConfirmationVisible = true }) {
-                                Text("삭제", color = Color(0xFFE45D42))
+                                Text("삭제", color = MaterialTheme.colorScheme.error)
                             }
                             Button(
                                 onClick = onMakeMovie,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = palette.primary,
-                                    contentColor = Color.White
+                                    contentColor = palette.onPrimary
                                 )
                             ) {
                                 Text("만들기")
@@ -4854,8 +4842,8 @@ private fun ClipPreviewDialog(
                                 onDelete()
                             },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFE45D42),
-                                contentColor = Color.White
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError
                             )
                         ) {
                             Text("제외")
@@ -5036,7 +5024,7 @@ private fun ClipPreviewWaveform(
             .forEach { peak ->
                 val x = (peak / sourceDuration).toFloat() * size.width
                 drawLine(
-                    color = Color(0xFFE45D42),
+                    color = palette.danger,
                     start = Offset(x, 2f),
                     end = Offset(x, size.height - 2f),
                     strokeWidth = 2.8f,
@@ -5405,7 +5393,7 @@ private fun GlobalTimePanel(
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.primary,
-                    contentColor = Color.White
+                    contentColor = palette.onPrimary
                 )
             ) {
                 Icon(Icons.Outlined.AutoFixHigh, contentDescription = null)
@@ -5547,7 +5535,7 @@ private fun BottomMakeBar(
                     modifier = Modifier.size(52.dp),
                     contentPadding = PaddingValues(0.dp),
                     shape = androidx.compose.foundation.shape.CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = palette.primary, contentColor = palette.onPrimary)
                 ) {
                     Icon(Icons.Outlined.Close, contentDescription = "닫기", modifier = Modifier.size(27.dp))
                 }
@@ -5587,7 +5575,7 @@ private fun BottomMakeBar(
                     shape = RoundedCornerShape(50),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = palette.primary,
-                        contentColor = Color.White,
+                        contentColor = palette.onPrimary,
                         disabledContainerColor = palette.chip,
                         disabledContentColor = palette.subText
                     )

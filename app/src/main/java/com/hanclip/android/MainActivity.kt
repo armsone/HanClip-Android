@@ -1,7 +1,6 @@
 package com.hanclip.android
 
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import com.hanclip.android.feature.photosort.PhotoSortActivity
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.core.view.WindowCompat
 import androidx.core.content.FileProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +24,7 @@ import com.hanclip.android.core.safety.ImportFileTransaction
 import com.hanclip.android.core.safety.UserAssetFileTransaction
 import com.hanclip.android.core.safety.ProjectFileTransaction
 import com.hanclip.android.core.theme.HanClipTheme
+import com.hanclip.android.core.theme.applyHanClipWindowTheme
 import com.hanclip.android.core.update.AppUpdateDialog
 import com.hanclip.android.core.update.AppUpdateState
 import com.hanclip.android.core.update.GitHubAppUpdateService
@@ -50,12 +49,7 @@ class MainActivity : ComponentActivity() {
         ImportFileTransaction.cleanupInterrupted(File(filesDir, "working-media"))
         UserAssetFileTransaction.cleanupInterrupted(filesDir)
         ProjectFileTransaction.cleanupInterrupted(filesDir)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.WHITE
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
+        applyHanClipWindowTheme()
         acceptSharedMedia(
             restoredChoice = savedInstanceState?.getString(PhotoShareChoiceKey),
             restoredConsumed = savedInstanceState?.getBoolean(PhotoShareConsumedKey) ?: false

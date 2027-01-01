@@ -94,10 +94,6 @@ import org.json.JSONObject
 import kotlin.math.pow
 import java.io.File
 
-private val SheetPrimary = Color(0xFF0B7A4E)
-private val SheetText = Color(0xFF14221A)
-private val SheetSubText = Color(0xFF46564C)
-private val SheetBorder = Color(0xFFD4DDD7)
 
 data class EndingInfoStop(
     val location: String,
@@ -337,12 +333,12 @@ fun TextOverlaySheet(
                     )
                 },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = SheetText,
-                    unfocusedTextColor = SheetText,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                     focusedBorderColor = palette.primary,
                     unfocusedBorderColor = palette.border,
                     focusedLabelColor = palette.primary,
-                    unfocusedLabelColor = SheetSubText,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     focusedPlaceholderColor = parseHexColor(draft.textColorHex),
                     unfocusedPlaceholderColor = parseHexColor(draft.textColorHex),
                     focusedContainerColor = captionPreviewBackground.copy(alpha = 0.72f),
@@ -387,7 +383,7 @@ fun TextOverlaySheet(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                color = Color.White.copy(alpha = 0.22f),
+                color = palette.panel,
                 border = BorderStroke(1.dp, palette.border)
             ) {
                 Column(
@@ -505,8 +501,8 @@ fun TextOverlaySheet(
                             )
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE9F4EE),
-                            contentColor = SheetText
+                            containerColor = palette.chip,
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
                         Text("TTF/OTF 가져오기", fontWeight = FontWeight.Bold)
@@ -517,7 +513,7 @@ fun TextOverlaySheet(
             // 워터마크는 iOS와 동일하게 카피라이터 설정에서만 편집합니다.
             if (false && draft.logoEnabled) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("플랫폼", fontWeight = FontWeight.SemiBold, color = SheetText)
+                    Text("플랫폼", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                     PlatformPicker(
                         selected = draft.platform,
                         palette = palette,
@@ -541,8 +537,8 @@ fun TextOverlaySheet(
                             )
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = SheetText,
-                            unfocusedTextColor = SheetText,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                             focusedBorderColor = palette.primary,
                             unfocusedBorderColor = palette.border
                         )
@@ -638,10 +634,10 @@ fun TextOverlaySheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("로고 그림자 진하기", fontWeight = FontWeight.SemiBold, color = SheetText)
+                        Text("로고 그림자 진하기", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             "%.0f%%".format(draft.logoShadowOpacity.coerceIn(0.0, 1.0) * 100),
-                            color = SheetSubText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -661,15 +657,15 @@ fun TextOverlaySheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("그림자", fontWeight = FontWeight.SemiBold, color = SheetText)
-                    Text("밝은 영상에서도 글자가 보이게 합니다.", color = SheetSubText)
+                    Text("그림자", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("밝은 영상에서도 글자가 보이게 합니다.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(
                     checked = draft.shadowEnabled,
                     onCheckedChange = { draft = draft.copy(shadowEnabled = it) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = SheetPrimary
+                        checkedThumbColor = palette.onPrimary,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary
                     )
                 )
             }
@@ -699,10 +695,10 @@ fun TextOverlaySheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("그림자 진하기", fontWeight = FontWeight.SemiBold, color = SheetText)
+                        Text("그림자 진하기", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             "%.0f%%".format(draft.shadowOpacity.coerceIn(0.0, 1.0) * 100),
-                            color = SheetSubText,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -717,7 +713,7 @@ fun TextOverlaySheet(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("위치", fontWeight = FontWeight.SemiBold, color = SheetText)
+                Text("위치", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 PositionPicker(
                     selected = draft.position,
                     markerText = "T",
@@ -728,7 +724,7 @@ fun TextOverlaySheet(
             }
 
             if (false) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("HanClip 로고 위치", fontWeight = FontWeight.SemiBold, color = SheetText)
+                Text("HanClip 로고 위치", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
                 PositionPicker(
                     selected = draft.copyrightPosition,
                     markerText = "H",
@@ -783,7 +779,7 @@ internal fun EndingInfoCardSettings(
                     checked = settings.includesEndingInfoCard,
                     onCheckedChange = { onChange(settings.copy(includesEndingInfoCard = it)) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
+                        checkedThumbColor = palette.onPrimary,
                         checkedTrackColor = palette.primary
                     )
                 )
@@ -1133,7 +1129,7 @@ private fun CaptionPreview(settings: WatermarkSettings) {
             .height(178.dp),
         shape = RoundedCornerShape(16.dp),
         color = Color(0xFF163A2B),
-        border = BorderStroke(1.dp, SheetBorder)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Box(
             Modifier
@@ -1495,7 +1491,7 @@ private fun PositionPicker(
                         ) {
                             Text(
                                 markerText,
-                                color = if (isSelected) Color.White else palette.subText,
+                                color = if (isSelected) palette.onPrimary else palette.subText,
                                 fontWeight = FontWeight.Black
                             )
                         }
@@ -1581,7 +1577,7 @@ private fun CaptionModeSegmentedControl(
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         label,
-                        color = if (selected) Color.White else palette.primary,
+                        color = if (selected) palette.onPrimary else palette.primary,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -1622,7 +1618,7 @@ private fun CaptionChoiceSegment(
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         label,
-                        color = if (selected) Color.White else palette.primary,
+                        color = if (selected) palette.onPrimary else palette.primary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
@@ -1692,7 +1688,7 @@ private fun CaptionColorButton(
             modifier = Modifier.size(30.dp),
             shape = RoundedCornerShape(15.dp),
             color = parseHexColor(colorHex),
-            border = BorderStroke(3.dp, Color.White)
+            border = BorderStroke(3.dp, palette.border)
         ) {}
     }
 }
@@ -1784,7 +1780,7 @@ private fun SettingGroup(
     content: @Composable () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, fontWeight = FontWeight.SemiBold, color = SheetText)
+        Text(title, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1796,18 +1792,18 @@ private fun SettingGroup(
 
 @Composable
 private fun sheetFilterChipColors() = FilterChipDefaults.filterChipColors(
-    containerColor = Color.White,
-    labelColor = SheetText,
-    selectedContainerColor = SheetPrimary,
-    selectedLabelColor = Color.White
+    containerColor = MaterialTheme.colorScheme.surface,
+    labelColor = MaterialTheme.colorScheme.onSurface,
+    selectedContainerColor = MaterialTheme.colorScheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
 )
 
 @Composable
 private fun sheetFilterChipBorder(selected: Boolean) = FilterChipDefaults.filterChipBorder(
     enabled = true,
     selected = selected,
-    borderColor = SheetBorder,
-    selectedBorderColor = SheetPrimary
+    borderColor = MaterialTheme.colorScheme.outlineVariant,
+    selectedBorderColor = MaterialTheme.colorScheme.primary
 )
 
 private fun fontDisplayName(font: String): String {
